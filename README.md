@@ -16,6 +16,7 @@ Bu proje, bankanın pazarlama kampanyasında müşteri yanıtını tahmin etmeyi
 - [9 Haftalık Yol Haritası](docs/yol_haritasi.md)
 - [Ön İşleme Karar Taslağı](docs/on_isleme_kararlari.md)
 - [Veri Sözlüğü](docs/veri_sozlugu.md)
+- [Proje Kuralları](docs/proje_kurallari.md)
 
 ## Klasör Yapısı
 ```text
@@ -33,7 +34,6 @@ bank-predict/
 ├── src/
 ├── tests/
 ├── .streamlit/
-├── .github/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt

@@ -2,13 +2,13 @@
 
 ## Değişmez Proje Kuralları
 1. `duration` değişkeni modelde kullanılmaz (görüşme bitmeden bilinemez → veri sızıntısı). Analizde gösterilebilir, ama `config.py` içindeki `DROP_COLS` listesinde olmalıdır.
-2. Veride `NaN` yok; eksik bilgiler `unknown` kategorisi olarak kodlu. `pdays = -1` "daha önce aranmamış" demektir. Bunları "eksik veri" diye değil, ayrı ayrı raporlayın.
+2. Veride `NaN` yok; eksik bilgiler `unknown` kategorisi olarak kodlu. `pdays = -1` "daha önce aranmamış" demektir. Bunlar "eksik veri" olarak değil, ayrı ayrı raporlanır.
 3. Sınıflar dengesizdir (~%11,7 `yes`). Accuracy tek başına metrik olarak sunulmaz; `F1`, `Recall`, `ROC-AUC` ve `PR-AUC` kullanılır.
 4. SMOTE/oversampling ileride sadece eğitim setine, train/test ayrımından sonra uygulanır.
 5. `random_state = 42` her yerde.
 6. Yeniden kullanılan kod `src/` altında; notebook'lar sadece keşif ve sunum için ve `src/`'den import eder.
 7. `data/raw/` altındaki dosyalar asla değiştirilmez.
-8. Hiçbir sayıyı uydurmaya çalışma. Raporlara ve dokümanlara giren her sayı, çalıştırılan koddan üretilmiş olmalıdır.
+8. Hiçbir sayı uydurulmaz. Raporlara ve dokümanlara giren her sayı çalıştırılan koddan üretilir.
 9. Kod içi yorumlar ve dokümanlar Türkçe; değişken ve fonksiyon isimleri İngilizce.
 
 ## Proje Özeti
