@@ -12,12 +12,15 @@ from src.predict_service import (
     BAND_LOW,
     BAND_MEDIUM,
     DIRECTION_INCREASES,
+    EFFECT_TOLERANCE,
     REFERENCE_KEY,
     build_reference_values,
+    factor_effects,
     predict_batch,
     predict_customer,
     probability_band,
     top_factors,
+    what_if,
 )
 from tests.test_explain import build_synthetic_frame
 
@@ -154,3 +157,41 @@ def test_real_model_single_prediction_stays_under_one_second_on_average() -> Non
         predict_customer(PREDICT_CUSTOMER, real_bundle)
 
     assert (time.perf_counter() - started) / TIMING_REPEATS < MAX_AVERAGE_SECONDS
+
+
+def test_factor_effects_cover_every_changed_variable_and_start_with_the_top_three(bundle) -> None:
+    effects = factor_effects(PREDICT_CUSTOMER, bundle)
+
+    assert effects[:3] == top_factors(PREDICT_CUSTOMER, bundle)
+    assert [abs(factor.effect) for factor in effects] == sorted((abs(factor.effect) for factor in effects), reverse=True)
+    assert all(factor.effect != 0 for factor in effects)
+
+
+def test_prediction_result_carries_all_factors_with_the_top_three_first(bundle) -> None:
+    result = predict_customer(PREDICT_CUSTOMER, bundle)
+
+    expected = factor_effects(PREDICT_CUSTOMER, bundle)
+    assert [factor.feature for factor in result.factors] == [factor.feature for factor in expected]
+    assert [factor.effect for factor in result.factors] == pytest.approx([factor.effect for factor in expected])
+    assert result.top_factors == result.factors[:3]
+
+
+def test_numerical_noise_is_not_reported_as_an_effect(bundle) -> None:
+    effects = factor_effects(PREDICT_CUSTOMER, bundle)
+
+    assert all(abs(factor.effect) > EFFECT_TOLERANCE for factor in effects)
+
+
+def test_what_if_matches_single_predictions_for_each_value(bundle) -> None:
+    values = ["success", "failure"]
+
+    comparison = what_if(PREDICT_CUSTOMER, bundle, "poutcome", values)
+
+    expected = [predict_customer({**PREDICT_CUSTOMER, "poutcome": value}, bundle).probability for value in values]
+    assert [value for value, _ in comparison] == values
+    assert [probability for _, probability in comparison] == pytest.approx(expected)
+
+
+def test_what_if_rejects_a_value_outside_the_schema(bundle) -> None:
+    with pytest.raises(ValidationError):
+        what_if(PREDICT_CUSTOMER, bundle, "campaign", [0])
