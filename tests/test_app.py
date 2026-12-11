@@ -6,12 +6,12 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from src import demo_data, model_store
+from src import demo_data, model_store, predict_service
 from src.campaign import plan_calls
 from src.config import CSV_SEP, MODEL_PATH, PROJECT_ROOT
 from src.formatting import format_number, format_percent
 from src.modeling import XGBOOST
-from src.predict_service import predict_batch
+from src.predict_service import DIRECTION_INCREASES, Factor, predict_batch
 from tests.test_predict_service import PREDICT_CUSTOMER, make_bundle
 
 APP_PATH = str(PROJECT_ROOT / "app" / "streamlit_app.py")
@@ -296,6 +296,12 @@ def test_performance_tab_shows_the_held_out_test_numbers_of_week8(monkeypatch, s
     thresholds = app.tabs[2].dataframe[0].value
     # Eşikler JSON'da 4 basamakla tutulur, tabloda 2 ondalıkla yazılır (%24,35 kenar çubuğunda %24,4 olarak görünür).
     assert thresholds["Değer"].tolist() == [format_percent(summary["test_metrics"][key]["threshold"], 2) for key in ["selected", "default_0_5", "target_recall"]]
+    confusion = app.tabs[2].dataframe[1].value
+    counts = summary["confusion"]
+    assert confusion.values.tolist() == [
+        ["Kabul etmedi", format_number(counts["tn"]), format_number(counts["fp"])],
+        ["Kabul etti", format_number(counts["fn"]), format_number(counts["tp"])],
+    ]
     gain = app.tabs[2].dataframe[2].value
     assert gain["Yakalanan kabul"].tolist() == [format_percent(row["capture_rate"], 1) for row in summary["gain_table"]]
     assert len(app.tabs[2].get("vega_lite_chart")) == 1
@@ -309,3 +315,31 @@ def test_invalid_rows_show_empty_band_and_decision_instead_of_none(monkeypatch, 
 
     invalid_row = app.dataframe[0].value.iloc[-1]
     assert (invalid_row["Olasılık bandı"], invalid_row["Karar"]) == ("", "")
+
+
+def test_result_with_only_negligible_factors_shows_a_note_instead_of_a_chart(monkeypatch, synthetic_bundle) -> None:
+    monkeypatch.setattr(model_store, "load_bundle", lambda: synthetic_bundle)
+    negligible = [Factor("age", DIRECTION_INCREASES, 1e-5)]
+    real_predict = predict_service.predict_customer
+    monkeypatch.setattr(
+        predict_service, "predict_customer",
+        lambda customer, bundle: replace(real_predict(customer, bundle), top_factors=negligible, factors=negligible),
+    )
+    app = run_app()
+
+    click(app, SUBMIT_LABEL)
+
+    assert not app.exception
+    assert "Tüm değişkenlerin etkisi" not in " ".join(item.value for item in app.markdown)
+    assert len(app.tabs[0].get("vega_lite_chart")) == 2
+
+
+def test_planner_is_not_shown_when_every_probability_is_zero(monkeypatch, calibrated_bundle) -> None:
+    monkeypatch.setattr(model_store, "load_bundle", lambda: calibrated_bundle)
+    real_batch = predict_service.predict_batch
+    monkeypatch.setattr(predict_service, "predict_batch", lambda frame, bundle: real_batch(frame, bundle).assign(probability=0.0))
+    app = run_app()
+
+    app.get("file_uploader")[0].upload("liste.csv", batch_csv(EXAMPLE_ROWS), "text/csv").run()
+
+    assert not app.exception and len(app.slider) == 0

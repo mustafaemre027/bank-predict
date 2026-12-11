@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from src.campaign import expected_acceptance_curve
-from src.charts import campaign_chart, factor_chart, importance_chart, what_if_chart
+from src.charts import campaign_chart, factor_chart, importance_chart, visible_factors, what_if_chart
 from src.predict_service import DIRECTION_DECREASES, DIRECTION_INCREASES, Factor
 
 LABELS = {"poutcome": "Önceki sonuç", "month": "Ay", "age": "Yaş"}
@@ -75,3 +75,15 @@ def test_importance_labels_of_negative_values_start_at_zero() -> None:
     rows = chart_rows(importance_chart(importances, LABELS))
 
     assert rows[0]["label_position"] == 0
+
+
+def test_visible_factors_drop_effects_that_round_to_zero_points() -> None:
+    factors = [Factor("age", DIRECTION_INCREASES, 0.003), Factor("job", DIRECTION_DECREASES, -0.0004)]
+
+    assert [factor.feature for factor in visible_factors(factors)] == ["age"]
+
+
+def test_factor_chart_with_only_negligible_effects_has_no_rows() -> None:
+    spec = factor_chart([Factor("age", DIRECTION_INCREASES, 1e-5)], {"age": "Yaş"})
+
+    assert spec["data"]["values"] == []

@@ -22,7 +22,7 @@ from pydantic import ValidationError
 
 from src import demo_data, model_store
 from src.campaign import expected_acceptance_curve, plan_calls
-from src.charts import campaign_chart, factor_chart, importance_chart, what_if_chart
+from src.charts import campaign_chart, factor_chart, importance_chart, visible_factors, what_if_chart
 from src.config import CATEGORY_VALUES, CSV_SEP, FEATURE_COLUMNS, MONTH_ORDER, NUMERIC_RANGES, PROJECT_ROOT, TARGET_RECALL
 from src.formatting import format_number, format_percent
 from src.model_store import ModelBundle
@@ -237,10 +237,11 @@ def probability_gauge(result: PredictionResult, bundle: ModelBundle) -> str:
 
 def show_factors(result: PredictionResult) -> None:
     st.markdown("##### Kararı en çok etkileyen 3 etken")
-    if not result.top_factors:
+    top_factors = visible_factors(result.top_factors)
+    if not top_factors:
         st.write("Bu müşteri tüm değişkenlerde referans değerlere yakın, belirgin bir etken yok.")
         return
-    for factor in result.top_factors:
+    for factor in top_factors:
         effect = f"{format_number(abs(factor.effect) * PERCENT_POINT, 1)} puan"
         # Grafikteki mavi-kırmızı ayrımıyla aynı renkler kullanılır.
         color, icon = ("blue", "trending_up") if factor.effect > 0 else ("red", "trending_down")
@@ -340,7 +341,8 @@ def batch_frame(uploaded: st.runtime.uploaded_file_manager.UploadedFile | None) 
 
 def campaign_planner(probabilities: pd.Series, bundle: ModelBundle) -> None:
     """Olasılığa göre sıralı listede ilk N müşteri aranırsa beklenen kabul sayısı, rastgele aramayla karşılaştırmalı."""
-    if not bundle.metadata.get("calibrated") or len(probabilities) < MIN_PLANNER_ROWS:
+    # Bütün olasılıklar 0 ise beklenen kabul yoktur ve rastgeleye göre oran tanımsızdır.
+    if not bundle.metadata.get("calibrated") or len(probabilities) < MIN_PLANNER_ROWS or probabilities.sum() == 0:
         return
     with st.container(border=True):
         st.markdown("#### :material/call: Kampanya planı")
@@ -416,10 +418,12 @@ def threshold_table(test_metrics: dict[str, Any]) -> pd.DataFrame:
 
 
 def confusion_table(confusion: dict[str, int]) -> pd.DataFrame:
-    return pd.DataFrame(
-        {"Tahmin: kabul etmez": [format_number(confusion["tn"]), format_number(confusion["fn"])], "Tahmin: kabul eder": [format_number(confusion["fp"]), format_number(confusion["tp"])]},
-        index=["Gerçek: kabul etmedi", "Gerçek: kabul etti"],
-    )
+    # Satır adları ayrı sütunda tutulur: indeks sütunu dar olduğu için uzun adlar kesiliyordu.
+    return pd.DataFrame({
+        "Gerçek": ["Kabul etmedi", "Kabul etti"],
+        "Tahmin: kabul etmez": [format_number(confusion["tn"]), format_number(confusion["fn"])],
+        "Tahmin: kabul eder": [format_number(confusion["fp"]), format_number(confusion["tp"])],
+    })
 
 
 def gain_table(rows: list[dict[str, float]]) -> pd.DataFrame:
@@ -450,7 +454,7 @@ def tab_performance() -> None:
     st.dataframe(threshold_table(summary["test_metrics"]), hide_index=True)
     st.markdown("##### Karışıklık matrisi (seçilen eşik)")
     confusion, (matrix_column, reading_column) = selected["confusion"], st.columns(2)
-    matrix_column.dataframe(confusion_table(confusion))
+    matrix_column.dataframe(confusion_table(confusion), hide_index=True)
     reading_column.markdown(
         f"Seçilen eşikte {format_number(confusion['tp'] + confusion['fp'])} müşteri için \"kabul eder\" denir, bunların "
         f"{format_number(confusion['tp'])} tanesi gerçekten kabul etti. Kabul eden {format_number(confusion['tp'] + confusion['fn'])} "

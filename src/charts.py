@@ -61,7 +61,7 @@ def _base(rows: list[dict[str, Any]], height: int) -> Spec:
 
 def _padded_domain(values: list[float]) -> list[float]:
     """0'ı içeren ve iki yanda yazı payı bırakan eksen aralığı."""
-    low, high = min(0.0, *values), max(0.0, *values)
+    low, high = min([0.0, *values]), max([0.0, *values])
     room = (high - low) * LABEL_ROOM_SHARE
     return [low - room if low < 0 else 0.0, high + room if high > 0 else 0.0]
 
@@ -82,12 +82,16 @@ def _bar_end_layers(y: Spec, x: Spec, color: Spec, tooltip: list[Spec]) -> list[
     return layers
 
 
+def visible_factors(factors: list[Factor]) -> list[Factor]:
+    """Bir ondalıkla yazıldığında 0,0 puan görünecek kadar küçük etkiler gösterilmez. Yazı ve grafik aynı süzgeci kullanır."""
+    return [factor for factor in factors if abs(factor.effect) * PERCENT_POINT >= MIN_SHOWN_POINTS]
+
+
 def factor_chart(factors: list[Factor], labels: dict[str, str]) -> Spec:
     """Her değişkenin olasılığa etkisi (yüzde puan), mutlak etkiye göre sıralı yatay çubuklar. 0 çizgisi referanstır.
 
     Çubuklar iki katmanda çizildiği için sıra eksen alanıyla (domain) açıkça verilir, katmanlar aynı sırayı paylaşır.
     """
-    shown = [factor for factor in factors if abs(factor.effect) * PERCENT_POINT >= MIN_SHOWN_POINTS]
     rows = [
         {
             "feature": labels[factor.feature],
@@ -97,7 +101,7 @@ def factor_chart(factors: list[Factor], labels: dict[str, str]) -> Spec:
             "order": order,
             "tooltip": f"{format_number(abs(factor.effect) * PERCENT_POINT, 1)} puan {factor.direction}",
         }
-        for order, factor in enumerate(shown)
+        for order, factor in enumerate(visible_factors(factors))
     ]
     y = {"field": "feature", "type": "nominal", "title": None, "scale": {"domain": [row["feature"] for row in rows]}}
     x = {
