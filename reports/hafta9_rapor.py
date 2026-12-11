@@ -458,8 +458,8 @@ def add_time_based(report: WeeklyReport, week8: Summary) -> None:
 def add_importance(report: WeeklyReport, week8: Summary) -> None:
     overlap = week8["importance_overlap_top5"]
     shared = (
-        f"Lojistik Regresyon katsayılarından çıkarılan ilk beş değişkenle {number_word(overlap['count'])} ortak değişken bulundu."
-        if overlap["count"] else "Lojistik Regresyon katsayılarından çıkarılan ilk beş değişkenle ortak değişken bulunmadı."
+        f"Permutation importance ve Lojistik Regresyon katsayılarının ilk beş değişkeni arasında {number_word(overlap['count'])} ortak değişken bulundu."
+        if overlap["count"] else "Permutation importance ve Lojistik Regresyon katsayılarının ilk beş değişkeni arasında ortak değişken bulunmadı."
     )
     report.add_heading("4.4.4. Değişken Önemleri")
     report.add_paragraph(
