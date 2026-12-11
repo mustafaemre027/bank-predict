@@ -59,11 +59,11 @@ Kaptan haftalık değişebilir. Ekip bilgisi koda sabitlenmez; rapor üreticiye 
 4. Rapor üreticiyi çalıştır: `python reports/haftaN_rapor.py --kaptan <no>`.
 5. Bölüm 2 (ekip içi çalışma süreci) işaretlerini haftanın gerçek durumuna göre düzelt; her üyenin kendi bölümünü okumasını sağla.
 6. Word'de aç, PDF'e aktar, `<numaralar>_haftaN.pdf` adıyla teslim et.
-7. Kodu `hafta-N` branch'inden PR ile `main`'e al (`/code-review` → `/gonder`).
+7. Kodu `hafta-N` branch'inden PR ile `main`'e al, birleştirmeden önce kod incelemesi yap.
 
 ## Hafta Detayları
 
-Her hafta aynı yapıdadır: **Görevler** (iş paketi sahibine göre), **Teslimler**, **Rapor Bölüm 3 kriterleri**, **Bitti tanımı**. Skill'ler: kod yazarken `karpathy-guidelines`, testler için `/test-yaz`, grafikler için `dataviz`, PR öncesi `/code-review` → `/gonder`, hata durumunda `/debug`.
+Her hafta aynı yapıdadır: **Görevler** (iş paketi sahibine göre), **Teslimler**, **Rapor Bölüm 3 kriterleri**, **Bitti tanımı**.
 
 ### Hafta 1 — Problem Tanımı ✓
 Problem, amaç ve hedefler, CRISP-DM yöntemi, iş paketleri (İP1-İP7) ve sorumlular belirlendi.
@@ -179,18 +179,18 @@ GitHub deposu ve Python ortamı kuruldu. `bank-full.csv` indirilip testlerle do�
 |---|---|
 | Ömer NARÇİÇEĞİ (İP5) | Model kaydı ve yükleme; tahmin servisi (olasılık, etiket, ilk 3 etken); kaydet-yükle tutarlılık testi |
 | Mesut ASLAN (İP6) | Girdi doğrulama (geçerli kategori kümeleri, sayısal aralıklar) ve testleri; < 1 sn süre testi |
-| Mustafa Emre KAPLAN (İP3/İP7) | Streamlit arayüzü (`ui-ux-pro-max` ile tasarım); ekip dışı bir kişiyle kullanılabilirlik denemesi (FOG-4) |
+| Mustafa Emre KAPLAN (İP3/İP7) | Streamlit arayüzü; ekip dışı bir kişiyle kullanılabilirlik denemesi (FOG-4) |
 | Tüm ekip (İP7) | Final raporu; sunum slaytları; demo provası |
 | Kaptan (Ömer) | README güncellemesi (kurulum, tek komutla yeniden üretim); depo temizliği; son PR |
 
 - **Teslimler:**
   - Çalışan arayüz
   - Tahmin servisi ve testleri
-  - `/security-review` çıktısı
+  - Güvenlik incelemesi çıktısı
   - Final raporu (PDF)
   - Sunum
   - Canlı demo
   - Temiz ve etiketlenmiş depo sürümü
   - Hafta 9 raporu
-- **Bitti tanımı:** FG-7 ve FG-11 tamam; arayüzde uçtan uca demo senaryosu çalışıyor; Streamlit sürümü `requirements.txt`'te sabit ve `/guncelle` ile denetlendi. PRD'deki 13 kabul kriterinin her biri için kanıt (test, tablo ya da ekran görüntüsü) final raporunda gösterildi.
-- **Sonuç:** Final model `models/final_model.joblib` paketine (pipeline, karar eşiği 0,24, eğitim kabul oranı 0,117) kaydedildi, yeniden yüklenen modelin test metrikleri H8 ile 4 ondalıkta aynı. Tahmin servisi (`src/predict_service.py`) olasılık, etiket, olasılık bandı ve ilk üç etkeni döndürür. Girdi `src/schemas.py` içinde Pydantic ile doğrulanır, hata mesajları Türkçedir ve `duration` kabul edilmez. Streamlit arayüzü (`app/streamlit_app.py`) tek müşteri ve toplu CSV sekmeleriyle çalışır. Tek tahmin süresi 1 saniyenin altındadır. `/security-review` yüksek ve orta düzeyde bulgu vermedi, arayüzde kimlik doğrulama olmaması kapsam dışı not edildi. `python run_all.py` tüm analizleri sırayla üretir. Ekip dışı bir kişiyle kullanılabilirlik denemesi (FOG-4) yapılacaktır. Sayılar `reports/haftalik/hafta9_ozet.json` dosyasından.
+- **Bitti tanımı:** FG-7 ve FG-11 tamam; arayüzde uçtan uca demo senaryosu çalışıyor; Streamlit sürümü `requirements.txt`'te sabit. PRD'deki 13 kabul kriterinin her biri için kanıt (test, tablo ya da ekran görüntüsü) final raporunda gösterildi.
+- **Sonuç:** Final model `models/final_model.joblib` paketine (pipeline, karar eşiği 0,24, eğitim kabul oranı 0,117) kaydedildi, yeniden yüklenen modelin test metrikleri H8 ile 4 ondalıkta aynı. Tahmin servisi (`src/predict_service.py`) olasılık, etiket, olasılık bandı ve ilk üç etkeni döndürür. Girdi `src/schemas.py` içinde Pydantic ile doğrulanır, hata mesajları Türkçedir ve `duration` kabul edilmez. Streamlit arayüzü (`app/streamlit_app.py`) tek müşteri ve toplu CSV sekmeleriyle çalışır. Tek tahmin süresi 1 saniyenin altındadır. Güvenlik incelemesinde yüksek ve orta düzeyde bulgu çıkmadı, arayüzde kimlik doğrulama olmaması kapsam dışı not edildi. `python run_all.py` tüm analizleri sırayla üretir. Ekip dışı bir kişiyle kullanılabilirlik denemesi (FOG-4) yapılacaktır. Sayılar `reports/haftalik/hafta9_ozet.json` dosyasından.
