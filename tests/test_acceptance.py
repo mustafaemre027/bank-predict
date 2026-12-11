@@ -3,8 +3,7 @@ import json
 
 import pytest
 
-from reports.final_rapor import ACCEPTANCE_CRITERIA
-from src.acceptance import CRITERION_COUNT, NOT_VERIFIED, evaluate_acceptance, validate_verification
+from src.acceptance import ACCEPTANCE_CRITERIA, CRITERION_COUNT, NOT_VERIFIED, evaluate_acceptance, validate_verification
 from src.config import PROJECT_ROOT
 
 HAFTALIK_DIR = PROJECT_ROOT / "reports" / "haftalik"
