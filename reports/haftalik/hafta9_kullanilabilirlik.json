@@ -1,0 +1,16 @@
+{
+  "participant": "Ekip dışından, teknik bilgisi olmayan bir kişi",
+  "tasks": [
+    {
+      "task": "Bir müşterinin bilgilerini girip sonucu yorumlamak",
+      "completed_without_help": true,
+      "minutes": 3
+    },
+    {
+      "task": "Örnek listeyi sıralayıp aranacak ilk müşterileri bulmak",
+      "completed_without_help": true,
+      "minutes": 2
+    }
+  ],
+  "interface_errors": 0
+}
