@@ -162,8 +162,8 @@ def add_method(report: WeeklyReport, summary: Summary, week8: Summary) -> None:
         "Kararı en çok etkileyen etkenler tek değişken değiştirme yöntemiyle bulunur. Müşterinin her değişkeni sırayla eğitim verisindeki "
         "tipik değerle (kategorikte en sık değer, sayısalda medyan) değiştirilir ve olasılıktaki değişime bakılır. Mutlak etkisi en büyük "
         "üç değişken gösterilir. Bu yöntem Hafta 8'deki genel önem sıralamasından farklı olarak tek bir müşteri için çalışır.",
-        "Arayüz Streamlit ile yazıldı ve iş mantığı içermez, yalnızca tahmin servisini ve girdi şemasını çağırır. Kod, otomatik güvenlik "
-        "incelemesinden (/security-review) geçirildi.",
+        "Arayüz Streamlit ile yazıldı ve iş mantığı içermez, yalnızca tahmin servisini ve girdi şemasını çağırır. Kod ayrıca "
+        "güvenlik açısından incelendi.",
     ])
 
 

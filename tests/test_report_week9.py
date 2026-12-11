@@ -16,7 +16,7 @@ from reports.hafta9_rapor import (
     describe_timing,
 )
 from src.formatting import format_number
-from tests.test_report_docx import document_text
+from tests.test_report_docx import command_references, document_text
 
 CAPTAIN_ID = "230260054"
 WEEK9_HEADINGS = [
@@ -141,3 +141,7 @@ def test_report_generation_stops_when_the_threshold_is_not_above_the_base_rate(s
 
     with pytest.raises(ValueError, match="büyük olmalı"):
         check_summary(changed)
+
+
+def test_week9_report_mentions_no_tool_commands(week9_document) -> None:
+    assert command_references(document_text(week9_document)) == []

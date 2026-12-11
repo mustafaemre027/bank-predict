@@ -12,7 +12,7 @@ from reports.final_rapor import (
     load_summaries,
 )
 from src.formatting import format_number
-from tests.test_report_docx import document_text
+from tests.test_report_docx import command_references, document_text
 
 CAPTAIN_ID = "230260054"
 ACCEPTANCE_CRITERIA_COUNT = 13
@@ -96,3 +96,7 @@ def test_usability_trial_is_described_as_future_work(final_document) -> None:
 
 def test_final_file_name_uses_sorted_student_numbers() -> None:
     assert final_file_name() == "230260054_230260143_230260173_final.docx"
+
+
+def test_final_report_mentions_no_tool_commands(final_document) -> None:
+    assert command_references(document_text(final_document)) == []

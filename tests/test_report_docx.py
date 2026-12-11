@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -28,6 +29,8 @@ MAIN_HEADINGS = [
     "5. PROJE DOSYALARININ BULUNDUĞU LİNK(DRIVE, GITHUP VB.)",
     "KAYNAKLAR",
 ]
+# Eğik çizgiyle başlayan araç komut adları rapora girmemeli. Dosya yolları (app/x.py) ve bağlantılar (https://...) eşleşmez.
+COMMAND_REFERENCE = re.compile(r"(?<![\w./:~-])/[a-z][a-z-]{2,}")
 
 
 def document_text(document) -> str:
@@ -36,6 +39,10 @@ def document_text(document) -> str:
         for row in table.rows:
             texts.extend(cell.text for cell in row.cells)
     return "\n".join(texts)
+
+
+def command_references(text: str) -> list[str]:
+    return COMMAND_REFERENCE.findall(text)
 
 
 @pytest.fixture(scope="module")
