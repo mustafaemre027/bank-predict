@@ -15,7 +15,7 @@ from reports.hafta3_rapor import (
 )
 from reports.hafta3_rapor_kisa import build_short_report, short_file_name
 from src.formatting import format_number, format_p_value, format_percent
-from src.report_docx import TEAM, WeeklyReport, find_member, report_file_name
+from src.report_docx import TEAM, TEAM_NAME, WeeklyReport, find_member, report_file_name
 
 CAPTAIN_ID = "230260054"
 MAIN_HEADINGS = [
@@ -90,6 +90,14 @@ def test_captain_form_lists_captain_separately_from_members(tmp_path) -> None:
     assert info_rows["Takım Kaptanı:"] == f"{captain.full_name} ({captain.student_id})"
     assert captain.full_name not in info_rows["Ekip Üyeleri:"]
     assert all(member.full_name in info_rows["Ekip Üyeleri:"] for member in TEAM if member != captain)
+
+
+def test_document_properties_name_the_team_instead_of_the_library(tmp_path) -> None:
+    path = WeeklyReport(week=3, captain_id=CAPTAIN_ID).save(tmp_path / "rapor.docx")
+
+    properties = Document(str(path)).core_properties
+
+    assert (properties.author, properties.comments) == (TEAM_NAME, "")
 
 
 def test_title_block_uses_weekly_title_by_default(tmp_path) -> None:

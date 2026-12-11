@@ -145,6 +145,10 @@ class WeeklyReport:
         self._configure_document()
 
     def _configure_document(self) -> None:
+        # Yazar ve açıklama Word'den PDF'e aktarılırken belgeyle taşınır, kütüphanenin varsayılanı yerine ekip adı yazılır.
+        properties = self.document.core_properties
+        properties.author = TEAM_NAME
+        properties.comments = ""
         normal = self.document.styles["Normal"]
         normal.font.name = FONT_NAME
         normal.font.size = BODY_FONT_SIZE
