@@ -31,6 +31,10 @@ from src.predict_service import BAND_HIGH, BAND_LOW, BAND_MEDIUM, PredictionResu
 from src.schemas import format_validation_errors
 
 MODEL_MISSING_MESSAGE = "Model bulunamadı. Önce `python notebooks/build_model_kaydi.py` çalıştırın."
+LOGO_DIR = Path(__file__).resolve().parent / "assets"
+LOGO_PATH = LOGO_DIR / "banktech_logo.svg"
+# Kenar çubuğu kapatıldığında sol üstte yalnızca ikon görünür.
+LOGO_ICON_PATH = LOGO_DIR / "banktech_icon.svg"
 PERCENT_POINT = 100
 METRIC_DECIMALS = 3
 BAND_LABELS = {BAND_HIGH: "Yüksek", BAND_MEDIUM: "Orta", BAND_LOW: "Düşük"}
@@ -479,6 +483,7 @@ def tab_performance() -> None:
 
 def main() -> None:
     st.set_page_config(page_title="Müşteri Yanıt Tahmini", page_icon=":material/account_balance:", layout="wide")
+    st.logo(str(LOGO_PATH), size="large", icon_image=str(LOGO_ICON_PATH))
     st.caption("BANKTECH · BANKA PAZARLAMA KAMPANYASI")
     st.title("Müşteri Yanıt Tahmini")
     st.markdown("Müşterinin kampanya teklifini kabul etme olasılığını tahmin eder. Tek bir müşteriyi değerlendirin ya da bir listeyi olasılığa göre sıralayın.")

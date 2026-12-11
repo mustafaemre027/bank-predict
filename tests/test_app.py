@@ -1,4 +1,5 @@
 import json
+import xml.etree.ElementTree as ElementTree
 from dataclasses import replace
 
 import pandas as pd
@@ -24,6 +25,8 @@ CV_PR_AUC = 0.4553
 HIGH_EXAMPLE_LABEL = "Yüksek olasılıklı müşteri"
 EXAMPLE_LIST_LABEL = "Örnek listeyle dene"
 WEEK8_SUMMARY_PATH = PROJECT_ROOT / "reports" / "haftalik" / "hafta8_ozet.json"
+LOGO_DIR = PROJECT_ROOT / "app" / "assets"
+SVG_ROOT_TAG = "{http://www.w3.org/2000/svg}svg"
 EXAMPLE_ROWS = [PREDICT_CUSTOMER, {**PREDICT_CUSTOMER, "poutcome": "failure"}, {**PREDICT_CUSTOMER, "age": 60, "poutcome": "failure"}, {**PREDICT_CUSTOMER, "age": 30}]
 
 
@@ -343,3 +346,22 @@ def test_planner_is_not_shown_when_every_probability_is_zero(monkeypatch, calibr
     app.get("file_uploader")[0].upload("liste.csv", batch_csv(EXAMPLE_ROWS), "text/csv").run()
 
     assert not app.exception and len(app.slider) == 0
+
+
+def test_sidebar_shows_the_banktech_logo_even_without_a_model(monkeypatch, tmp_path) -> None:
+    calls = []
+    monkeypatch.setattr(st, "logo", lambda image, **options: calls.append((image, options)))
+    original = model_store.load_bundle
+    monkeypatch.setattr(model_store, "load_bundle", lambda: original(tmp_path / "yok.joblib"))
+
+    app = run_app()
+
+    assert not app.exception
+    assert calls == [(str(LOGO_DIR / "banktech_logo.svg"), {"size": "large", "icon_image": str(LOGO_DIR / "banktech_icon.svg")})]
+
+
+@pytest.mark.parametrize("file_name", ["banktech_logo.svg", "banktech_icon.svg"])
+def test_logo_files_are_valid_svg_named_banktech(file_name) -> None:
+    root = ElementTree.parse(LOGO_DIR / file_name).getroot()
+
+    assert root.tag == SVG_ROOT_TAG and root.get("aria-label") == "BankTech"
