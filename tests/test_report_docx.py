@@ -100,24 +100,13 @@ def test_document_properties_name_the_team_instead_of_the_library(tmp_path) -> N
     assert (properties.author, properties.comments) == (TEAM_NAME, "")
 
 
-def test_title_block_uses_weekly_title_by_default(tmp_path) -> None:
+def test_title_block_uses_the_weekly_title(tmp_path) -> None:
     report = WeeklyReport(week=5, captain_id=CAPTAIN_ID)
 
     report.add_title_block()
     document = Document(str(report.save(tmp_path / "baslik.docx")))
 
     assert "5. HAFTA İLERLEME RAPORU" in document_text(document)
-
-
-def test_title_block_uses_custom_title_when_given(tmp_path) -> None:
-    report = WeeklyReport(week=9, captain_id=CAPTAIN_ID)
-
-    report.add_title_block(title="FİNAL RAPORU")
-    document = Document(str(report.save(tmp_path / "baslik.docx")))
-
-    text = document_text(document)
-    assert "FİNAL RAPORU" in text
-    assert "9. HAFTA İLERLEME RAPORU" not in text
 
 
 def test_unchecked_progress_criterion_is_marked_in_x_column(tmp_path) -> None:

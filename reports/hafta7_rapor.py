@@ -35,7 +35,8 @@ DONE_THIS_WEEK = WEEK6_PLAN
 SEARCH_TIME_LIMIT_SECONDS = 30 * 60
 SECONDS_PER_MINUTE = 60
 # 7. hafta raporu yazıldığında final raporu iskeletinde yer tutucu olan bölümler (8. ve 9. hafta sonuçlarıyla doldurulacaktı).
-# Final raporunun bölüm sayısı (ÖZET dahil). final_rapor.py bu modülü dolaylı içe aktardığı için burada sabit tutulur.
+# Final raporu iskeletinin 7. haftadaki bölüm sayısı (ÖZET dahil). Teslim edilen metin değişmesin diye sabit tutulur.
+# İskelet 9. haftada ayrı dosya olarak kaldırıldı, içeriği 9. hafta raporuna taşındı.
 FINAL_REPORT_SECTION_COUNT = 10
 PENDING_SECTIONS = ["ÖZET", "7. DEĞERLENDİRME", "8. TAHMİN SERVİSİ VE ARAYÜZ", "9. SONUÇ VE ÖNERİLER"]
 REASON_HIGHEST = "highest_pr_auc"
