@@ -64,6 +64,25 @@ def test_form_submission_shows_the_result_card(monkeypatch, synthetic_bundle) ->
     assert "Önceki kampanyanın sonucu" in text
 
 
+def test_month_options_are_listed_in_calendar_order(monkeypatch, synthetic_bundle) -> None:
+    monkeypatch.setattr(model_store, "load_bundle", lambda: synthetic_bundle)
+
+    app = run_app()
+
+    assert app.selectbox(key="month").options == [
+        "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık",
+    ]
+
+
+def test_pdays_default_is_explained_by_a_visible_caption(monkeypatch, synthetic_bundle) -> None:
+    monkeypatch.setattr(model_store, "load_bundle", lambda: synthetic_bundle)
+
+    app = run_app()
+
+    assert app.number_input(key="pdays").value == -1
+    assert "-1: müşteri daha önce hiçbir kampanyada aranmadı." in [caption.value for caption in app.caption]
+
+
 def test_result_card_is_not_shown_before_the_form_is_submitted(monkeypatch, synthetic_bundle) -> None:
     monkeypatch.setattr(model_store, "load_bundle", lambda: synthetic_bundle)
 

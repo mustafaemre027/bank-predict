@@ -17,7 +17,7 @@ import streamlit as st
 from pydantic import ValidationError
 
 from src import model_store
-from src.config import CATEGORY_VALUES, CSV_SEP, FEATURE_COLUMNS, NUMERIC_RANGES
+from src.config import CATEGORY_VALUES, CSV_SEP, FEATURE_COLUMNS, MONTH_ORDER, NUMERIC_RANGES
 from src.formatting import format_number, format_percent
 from src.model_store import ModelBundle
 from src.modeling import LOGISTIC_REGRESSION, RANDOM_FOREST, XGBOOST
@@ -68,7 +68,9 @@ VALUE_LABELS = {
     "poutcome": {"failure": "Başarısız", "other": "Diğer", "success": "Başarılı", "unknown": "Bilinmiyor"},
 }
 NUMERIC_DEFAULTS = {"age": 40, "balance": 500, "day": 15, "campaign": 1, "pdays": -1, "previous": 0}
-NUMERIC_HELP = {"pdays": "-1: müşteri daha önce hiçbir kampanyada aranmadı.", "balance": "Negatif değer, hesabın ekside olduğunu gösterir."}
+NUMERIC_HELP = {"balance": "Negatif değer, hesabın ekside olduğunu gösterir."}
+# Alanın altında her zaman görünen açıklamalar (veri setinin özel kodlaması olan değerler)
+NUMERIC_CAPTIONS = {"pdays": "-1: müşteri daha önce hiçbir kampanyada aranmadı."}
 CATEGORY_DEFAULTS = {"job": "management", "marital": "married", "education": "secondary", "default": "no", "housing": "yes", "loan": "no", "contact": "cellular", "month": "may", "poutcome": "unknown"}
 # Sonuç tablosunda gösterilen sütunlar ve başlıkları
 BATCH_COLUMNS = {"probability": "Kabul olasılığı", "band": "Olasılık bandı", "will_accept": "Karar", "error": "Hata"}
@@ -91,13 +93,16 @@ def load_bundle_or_stop() -> ModelBundle:
 
 
 def category_input(column: str) -> str:
-    options = CATEGORY_VALUES[column]
+    options = MONTH_ORDER if column == "month" else CATEGORY_VALUES[column]
     return st.selectbox(FEATURE_LABELS[column], options, index=options.index(CATEGORY_DEFAULTS[column]), format_func=VALUE_LABELS[column].get, key=column)
 
 
 def number_field(column: str) -> int:
     minimum, maximum = NUMERIC_RANGES[column]
-    return int(st.number_input(FEATURE_LABELS[column], min_value=minimum, max_value=maximum, value=NUMERIC_DEFAULTS[column], step=1, help=NUMERIC_HELP.get(column), key=column))
+    value = int(st.number_input(FEATURE_LABELS[column], min_value=minimum, max_value=maximum, value=NUMERIC_DEFAULTS[column], step=1, help=NUMERIC_HELP.get(column), key=column))
+    if column in NUMERIC_CAPTIONS:
+        st.caption(NUMERIC_CAPTIONS[column])
+    return value
 
 
 def model_sidebar(bundle: ModelBundle) -> None:
