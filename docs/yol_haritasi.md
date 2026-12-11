@@ -15,7 +15,7 @@
 | 6 | 11 Kas | Modelleme | Sınıf dengesizliği stratejileri ve eşik seçimi | ✓ |
 | 7 | 18 Kas | Modelleme | Hiperparametre optimizasyonu ve kalibrasyon kontrolü | ✓ |
 | 8 | 25 Kas | Değerlendirme | Final model seçimi, tek seferlik test, açıklanabilirlik, kazanç ve hata analizi | ✓ |
-| 9 | 2 Ara | Yayılım | Model kaydı, tahmin servisi, Streamlit arayüzü, güvenlik incelemesi, final raporu, sunum, depo temizliği | ○ |
+| 9 | 2 Ara | Yayılım | Model kaydı, tahmin servisi, Streamlit arayüzü, güvenlik incelemesi, son rapor (9. hafta raporu), sunum, depo temizliği | ○ |
 
 ```mermaid
 gantt
@@ -32,7 +32,7 @@ gantt
     Hiperparametre               :h7, after h6, 7d
     section Değerlendirme ve Yayılım
     Final değerlendirme          :h8, after h7, 7d
-    Arayüz, final rapor ve sunum :h9, after h8, 7d
+    Arayüz, son rapor ve sunum   :h9, after h8, 7d
 ```
 
 ## Takım Kaptanı Rotasyonu
@@ -173,24 +173,23 @@ GitHub deposu ve Python ortamı kuruldu. `bank-full.csv` indirilip testlerle do�
 - **Bitti tanımı:** FOG-1 karşılandı ya da karşılanmadıysa nedeni ve sonraki adım raporlandı. Literatürle karşılaştırma yapıldı (Moro vd. 2014'ün farklı veri sürümü notuyla).
 - **Sonuç:** Final model XGBoost (ağırlıksız, isotonic kalibre) test setinde bir kez değerlendirildi: ROC-AUC 0,808, PR-AUC 0,472, FOG-1 karşılandı. Seçilen eşikte (0,24) Recall 0,534 ve Precision 0,462, Recall hedefli eşikte (0,09) Recall 0,716. Olasılığı en yüksek %10 müşteri aranınca kabul edenlerin %45,4'ü yakalanıyor (lift 4,54). Zamana göre ayrılmış son %20 kayıtta ROC-AUC 0,601'e düştü. Bu kısımda kabul oranı %31,6, eğitim kısmında %6,7 ve modelin en önemli değişkenleri arasında `month` ile `day` var. Bu varsayım sınanmadı. Permutation importance'ta ilk üç değişken `month`, `poutcome`, `contact`. Lojistik Regresyon ile ilk beşte üç ortak değişken var. Kaçırılan kabul edenlerin %82,8'i `poutcome = unknown`. `contact = unknown` grubunda PR-AUC 0,118, mayıs-haziranda 0,334. Lojistik Regresyon, H7'de aranmadığı için H4-H6 varsayılan yapılandırmasıyla eğitildi. Sayılar `reports/haftalik/hafta8_ozet.json` dosyasından.
 
-### Hafta 9 — Tahmin Servisi, Arayüz, Final Rapor ve Sunum ✓
+### Hafta 9 — Tahmin Servisi, Arayüz, Son Rapor ve Sunum ✓
 
 | Üye | Görev |
 |---|---|
 | Ömer NARÇİÇEĞİ (İP5) | Model kaydı ve yükleme; tahmin servisi (olasılık, etiket, ilk 3 etken); kaydet-yükle tutarlılık testi |
 | Mesut ASLAN (İP6) | Girdi doğrulama (geçerli kategori kümeleri, sayısal aralıklar) ve testleri; < 1 sn süre testi |
 | Mustafa Emre KAPLAN (İP3/İP7) | Streamlit arayüzü; ekip dışı bir kişiyle kullanılabilirlik denemesi (FOG-4) |
-| Tüm ekip (İP7) | Final raporu; sunum slaytları; demo provası |
+| Tüm ekip (İP7) | Son rapor (9. hafta raporu); sunum slaytları; demo provası |
 | Kaptan (Ömer) | README güncellemesi (kurulum, tek komutla yeniden üretim); depo temizliği; son PR |
 
 - **Teslimler:**
   - Çalışan arayüz
   - Tahmin servisi ve testleri
   - Güvenlik incelemesi çıktısı
-  - Final raporu (PDF)
   - Sunum
   - Canlı demo
   - Temiz ve etiketlenmiş depo sürümü
-  - Hafta 9 raporu
-- **Bitti tanımı:** FG-7 ve FG-11 tamam; arayüzde uçtan uca demo senaryosu çalışıyor; Streamlit sürümü `requirements.txt`'te sabit. PRD'deki 13 kabul kriterinin her biri için kanıt (test, tablo ya da ekran görüntüsü) final raporunda gösterildi.
-- **Sonuç:** Final model `models/final_model.joblib` paketine (pipeline, karar eşiği 0,24, eğitim kabul oranı 0,117) kaydedildi, yeniden yüklenen modelin test metrikleri H8 ile 4 ondalıkta aynı. Tahmin servisi (`src/predict_service.py`) olasılık, etiket, olasılık bandı ve ilk üç etkeni döndürür. Girdi `src/schemas.py` içinde Pydantic ile doğrulanır, hata mesajları Türkçedir ve `duration` kabul edilmez. Streamlit arayüzü (`app/streamlit_app.py`) tek müşteri ve toplu CSV sekmeleriyle çalışır. Tek tahmin süresi 1 saniyenin altındadır. Güvenlik incelemesinde yüksek ve orta düzeyde bulgu çıkmadı, arayüzde kimlik doğrulama olmaması kapsam dışı not edildi. `python run_all.py` tüm analizleri sırayla üretir. Ekip dışı bir kişiyle kullanılabilirlik denemesi (FOG-4) yapılacaktır. Sayılar `reports/haftalik/hafta9_ozet.json` dosyasından.
+  - Hafta 9 raporu (projenin son raporu, ayrı bir final raporu yok)
+- **Bitti tanımı:** FG-7 ve FG-11 tamam; arayüzde uçtan uca demo senaryosu çalışıyor; Streamlit sürümü `requirements.txt`'te sabit. PRD'deki 13 kabul kriterinin her biri için kanıt (test, tablo ya da ekran görüntüsü) 9. hafta raporunda gösterildi.
+- **Sonuç:** Final model `models/final_model.joblib` paketine (pipeline, karar eşiği 0,24, eğitim kabul oranı 0,117) kaydedildi, yeniden yüklenen modelin test metrikleri H8 ile 4 ondalıkta aynı. Tahmin servisi (`src/predict_service.py`) olasılık, etiket, olasılık bandı ve ilk üç etkeni döndürür. Girdi `src/schemas.py` içinde Pydantic ile doğrulanır, hata mesajları Türkçedir ve `duration` kabul edilmez. Streamlit arayüzü (`app/streamlit_app.py`) tek müşteri, liste sıralama ve model performansı sekmeleriyle çalışır. Hazır örnek müşteriler, tüm değişkenlerin etki grafiği, "ne olursa" karşılaştırması ve kampanya planı da arayüzdedir. Tek tahmin süresi 1 saniyenin altındadır. Güvenlik incelemesinde yüksek ve orta düzeyde bulgu çıkmadı, arayüzde kimlik doğrulama olmaması kapsam dışı not edildi. `python run_all.py` tüm analizleri sırayla üretir. Ekip dışı bir kişiyle kullanılabilirlik denemesi (FOG-4) yapılacaktır. Sayılar `reports/haftalik/hafta9_ozet.json` dosyasından.

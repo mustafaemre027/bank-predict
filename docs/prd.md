@@ -148,7 +148,7 @@ Pazarlama yöneticisi modeli kullanarak müşteri listesini kabul olasılığın
 
 ## Notlar
 
-- **Literatür karşılaştırması:** Moro vd. (2014) çalışması, `bank-full.csv`'den daha geniş bir veri sürümü kullanır: 2008-2013 arası 52.944 iletişim ve özellik seçiminden önce 150 değişken. Ayrıca zamana göre kayan pencereyle değerlendirme yapar. Bu nedenle 0,794 AUC değeriyle karşılaştırma **yalnızca göstergedir**. Final raporunda bu fark açıkça belirtilecektir.
+- **Literatür karşılaştırması:** Moro vd. (2014) çalışması, `bank-full.csv`'den daha geniş bir veri sürümü kullanır: 2008-2013 arası 52.944 iletişim ve özellik seçiminden önce 150 değişken. Ayrıca zamana göre kayan pencereyle değerlendirme yapar. Bu nedenle 0,794 AUC değeriyle karşılaştırma **yalnızca göstergedir**. Projenin son raporu olan 9. hafta raporunda bu fark açıkça belirtilecektir.
 - **Zaman sırası riski:** `bank-full.csv` kayıtları tarihe göre sıralıdır (Mayıs 2008 - Kasım 2010). `contact = unknown` değerinin mayıs-haziran aylarında yoğunlaşması (H3 bulgusu) bir dönem etkisine işaret eder. Rastgele katmanlı bölme bu etkiyi gizleyebilir. Hafta 8'de ek bir kontrol olarak "son %20 kayıt" zaman bazlı test kümesinde de skor raporlanacak (bilgilendirme amaçlı).
 - **Kaptan rotasyonu:** Kaptan her hafta değişebildiğinden ekip bilgisi koda sabitlenmez. Rapor üreticiye `--kaptan` parametresiyle verilir. Rotasyon tablosu yol haritasındadır.
 - **Proje kuralları** (`docs/proje_kurallari.md`): raporlara giren her sayı çalıştırılan koddan üretilir, `random_state = 42`, yeniden kullanılan kod `src/` altında durur.
