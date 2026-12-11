@@ -6,15 +6,19 @@ from docx import Document
 
 from reports.hafta9_rapor import (
     EARLIER_FIGURES,
+    EVALUATION_FIGURES,
     FIGURES_DIR,
     INTERFACE_FIGURES,
     SECURITY_PATH,
+    SHOWN_INVALID_EXAMPLES,
+    USABILITY_PATH,
     band_rule_text,
     build_report,
     check_summary,
     describe_acceptance,
     describe_security,
     describe_timing,
+    describe_usability,
     load_summaries,
 )
 from src.acceptance import ACCEPTANCE_CRITERIA
@@ -34,23 +38,26 @@ WEEK9_HEADINGS = [
     "4.3. Modelleme",
     "4.4. Değerlendirme",
     "4.4.1. Final Modelin Test Sonuçları",
-    "4.4.6. Hata Analizi",
-    "4.4.7. Literatürle Karşılaştırma",
-    "4.5. Modelin Kaydedilmesi",
-    "4.6. Tahmin Servisi ve Girdi Doğrulama",
-    "4.7. Arayüz",
-    "4.7.5. Kullanılabilirlik Denemesi",
-    "4.8. Güvenlik İncelemesi",
-    "4.9. Projenin Genel Değerlendirmesi",
-    "4.9.1. Sonuçlar",
-    "4.9.2. Sınırlılıklar",
-    "4.9.3. Öneriler",
-    "4.9.4. Kabul Kriterleri",
+    "4.4.2. Karmaşıklık Matrisi ve Kazanç Tablosu",
+    "4.4.3. Zamana Göre Ayrılmış Test",
+    "4.4.4. Değişken Önemleri",
+    "4.5. Model Kaydı ve Tahmin Servisi",
+    "4.6. Arayüz",
+    "4.6.4. Kullanılabilirlik Denemesi",
+    "4.7. Testler ve Güvenlik İncelemesi",
+    "4.8. Projenin Genel Değerlendirmesi",
+    "4.8.1. Sonuçlar",
+    "4.8.2. Sınırlılıklar",
+    "4.8.3. Öneriler",
+    "4.8.4. Kabul Kriterleri",
     "KAYNAKLAR",
 ]
-INTERFACE_SCREENSHOT_COUNT = 8
-EVALUATION_FIGURE_COUNT = 5
+# Rapor kısa tutulur: şekil sayısı ve metin uzunluğu bu sınırları aşmamalı.
+MAX_FIGURES = 9
+MAX_WORDS = 3600
 PLACEHOLDER_MARKS = ["[TASLAK]", "yazılacak", "eklenecek", "doldurulacak"]
+# Projede yapılmamış iş kalmadı, raporda gelecek zamanlı iş cümlesi olmamalı.
+PENDING_WORK_PHRASES = ["yapılacak", "edilecek", "sınanacak", "kaydedilecek", "istenecek", "denenecek", "verilecek"]
 FORBIDDEN_PHRASES = ["Oysa", "belirgin şekilde", "ortaya konmuş", "dikkat çekici", "anlamına gelmez", "kadarı", ";"]
 # Final raporu bu rapordur, ayrı bir belgeye gönderme yapılmamalı.
 SEPARATE_REPORT_PHRASES = ["final raporunda", "final raporunun", "Ek-A", "EK-A"]
@@ -68,9 +75,14 @@ def security() -> dict:
 
 
 @pytest.fixture(scope="module")
-def week9_document(summaries, security, tmp_path_factory):
+def usability() -> dict:
+    return json.loads(USABILITY_PATH.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def week9_document(summaries, security, usability, tmp_path_factory):
     timing = {"single_prediction_seconds": 0.04, "repeats": 20}
-    path = build_report(summaries, CAPTAIN_ID, security, timing).save(tmp_path_factory.mktemp("rapor") / "hafta9.docx")
+    path = build_report(summaries, CAPTAIN_ID, security, usability, timing).save(tmp_path_factory.mktemp("rapor") / "hafta9.docx")
     return Document(str(path))
 
 
@@ -83,13 +95,17 @@ def test_week9_report_contains_all_sections(text) -> None:
     assert [heading for heading in WEEK9_HEADINGS if heading not in text] == []
 
 
-def test_week9_report_embeds_earlier_evaluation_and_interface_figures(week9_document) -> None:
-    assert len(INTERFACE_FIGURES) == INTERFACE_SCREENSHOT_COUNT
-    assert len(week9_document.inline_shapes) == len(EARLIER_FIGURES) + EVALUATION_FIGURE_COUNT + INTERFACE_SCREENSHOT_COUNT
+def test_week9_report_embeds_every_listed_figure_and_stays_short(week9_document, text) -> None:
+    listed = len(EARLIER_FIGURES) + len(EVALUATION_FIGURES) + len(INTERFACE_FIGURES)
+
+    assert len(week9_document.inline_shapes) == listed <= MAX_FIGURES
+    assert len(text.split()) <= MAX_WORDS
 
 
-def test_interface_screenshots_exist_in_the_figures_folder() -> None:
-    assert [name for name, _ in INTERFACE_FIGURES.values() if not (FIGURES_DIR / name).exists()] == []
+def test_report_figures_exist_in_the_figures_folder() -> None:
+    entries = [*EARLIER_FIGURES.values(), *EVALUATION_FIGURES.values(), *INTERFACE_FIGURES.values()]
+
+    assert [name for name, _ in entries if not (FIGURES_DIR / name).exists()] == []
 
 
 def test_week9_report_numbers_come_from_the_summaries(text, summaries) -> None:
@@ -102,8 +118,8 @@ def test_week9_report_numbers_come_from_the_summaries(text, summaries) -> None:
     assert format_number(week8["time_based"]["roc_auc"], 3) in text
     assert format_number(summary["bundle"]["threshold"], 2) in text
     assert format_number(summary["demo_prediction"]["probability"] * 100, 1) in text
-    for messages in summary["validation_examples"]["invalid"].values():
-        assert messages[0] in text
+    for name in SHOWN_INVALID_EXAMPLES:
+        assert summary["validation_examples"]["invalid"][name][0] in text
 
 
 def test_acceptance_table_lists_all_thirteen_prd_criteria_with_evidence(week9_document, summaries) -> None:
@@ -132,13 +148,29 @@ def test_week9_report_avoids_forbidden_phrases(text) -> None:
     assert [phrase for phrase in FORBIDDEN_PHRASES if phrase in text] == []
 
 
-def test_usability_trial_is_not_claimed_as_done(week9_document, text) -> None:
+def test_usability_trial_is_reported_as_done_from_its_results(week9_document, text, usability) -> None:
     checklist = {row.cells[0].text: (row.cells[1].text, row.cells[2].text) for table in week9_document.tables[:3] for row in table.rows if len(row.cells) == 3}
+    trial_table = next(table for table in week9_document.tables if table.rows[0].cells[0].text == "Görev")
 
-    assert checklist[USABILITY_CRITERION] == ("☐", "√")
-    assert "denemeyle sınanacaktır" in text and "kullanılabilirlik denemesi yapılacaktır" in text
+    assert checklist[USABILITY_CRITERION] == ("√", "☐")
+    assert [row.cells[0].text for row in trial_table.rows[1:]] == [task["task"] for task in usability["tasks"]]
+    assert "FOG-4 kullanılabilirlik hedefi karşılandı" in text
     done_work = " ".join(row.cells[1].text for table in week9_document.tables if table.rows[0].cells[-1].text == "Yapılan Çalışma" for row in table.rows)
-    assert "kişiyle denenmesi" not in done_work and "deneme yapılacaktır" in done_work
+    assert "kişiyle denenmesi" in done_work
+
+
+def test_usability_text_follows_the_trial_results(usability) -> None:
+    helped = copy.deepcopy(usability)
+    helped["tasks"][1]["completed_without_help"] = False
+    helped["interface_errors"] = 1
+
+    text = describe_usability(helped)
+
+    assert "Yardım gerektiren görevler: örnek listeyi" in text and "1 hata görüldü" in text and "hedefi karşılanmadı" in text
+
+
+def test_report_has_no_pending_work(text) -> None:
+    assert [phrase for phrase in PENDING_WORK_PHRASES if phrase in text] == []
 
 
 def test_acceptance_text_lists_unmet_criteria_or_confirms_all_are_met(summaries) -> None:
@@ -193,13 +225,13 @@ def test_week9_report_mentions_no_tool_commands(text) -> None:
     assert command_references(text) == []
 
 
-def test_overall_verdicts_follow_the_summary_numbers(summaries, security, tmp_path) -> None:
+def test_overall_verdicts_follow_the_summary_numbers(summaries, security, usability, tmp_path) -> None:
     changed = copy.deepcopy(summaries)
     changed[8]["test_metrics"]["selected"]["metrics"]["roc_auc"] = 0.70
     for row in changed[8]["error_profile"]["poutcome"]:
         row["false_negative_share"], row["true_positive_share"] = row["true_positive_share"], row["false_negative_share"]
 
-    text = document_text(Document(str(build_report(changed, CAPTAIN_ID, security).save(tmp_path / "hafta9.docx"))))
+    text = document_text(Document(str(build_report(changed, CAPTAIN_ID, security, usability).save(tmp_path / "hafta9.docx"))))
 
     assert "0,75 hedefini karşılamadı" in text
     assert "yakalamakta zorlanıyor" not in text
