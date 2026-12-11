@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,7 @@ from reports.hafta3_rapor import (
 )
 from reports.hafta3_rapor_kisa import build_short_report, short_file_name
 from src.formatting import format_number, format_p_value, format_percent
-from src.report_docx import TEAM, WeeklyReport, find_member, report_file_name
+from src.report_docx import TEAM, TEAM_NAME, WeeklyReport, find_member, report_file_name
 
 CAPTAIN_ID = "230260054"
 MAIN_HEADINGS = [
@@ -28,6 +29,8 @@ MAIN_HEADINGS = [
     "5. PROJE DOSYALARININ BULUNDUĞU LİNK(DRIVE, GITHUP VB.)",
     "KAYNAKLAR",
 ]
+# Eğik çizgiyle başlayan araç komut adları rapora girmemeli. Dosya yolları (app/x.py) ve bağlantılar (https://...) eşleşmez.
+COMMAND_REFERENCE = re.compile(r"(?<![\w./:~-])/[a-z][a-z-]{2,}")
 
 
 def document_text(document) -> str:
@@ -36,6 +39,10 @@ def document_text(document) -> str:
         for row in table.rows:
             texts.extend(cell.text for cell in row.cells)
     return "\n".join(texts)
+
+
+def command_references(text: str) -> list[str]:
+    return COMMAND_REFERENCE.findall(text)
 
 
 @pytest.fixture(scope="module")
@@ -85,24 +92,21 @@ def test_captain_form_lists_captain_separately_from_members(tmp_path) -> None:
     assert all(member.full_name in info_rows["Ekip Üyeleri:"] for member in TEAM if member != captain)
 
 
-def test_title_block_uses_weekly_title_by_default(tmp_path) -> None:
+def test_document_properties_name_the_team_instead_of_the_library(tmp_path) -> None:
+    path = WeeklyReport(week=3, captain_id=CAPTAIN_ID).save(tmp_path / "rapor.docx")
+
+    properties = Document(str(path)).core_properties
+
+    assert (properties.author, properties.comments) == (TEAM_NAME, "")
+
+
+def test_title_block_uses_the_weekly_title(tmp_path) -> None:
     report = WeeklyReport(week=5, captain_id=CAPTAIN_ID)
 
     report.add_title_block()
     document = Document(str(report.save(tmp_path / "baslik.docx")))
 
     assert "5. HAFTA İLERLEME RAPORU" in document_text(document)
-
-
-def test_title_block_uses_custom_title_when_given(tmp_path) -> None:
-    report = WeeklyReport(week=9, captain_id=CAPTAIN_ID)
-
-    report.add_title_block(title="FİNAL RAPORU")
-    document = Document(str(report.save(tmp_path / "baslik.docx")))
-
-    text = document_text(document)
-    assert "FİNAL RAPORU" in text
-    assert "9. HAFTA İLERLEME RAPORU" not in text
 
 
 def test_unchecked_progress_criterion_is_marked_in_x_column(tmp_path) -> None:

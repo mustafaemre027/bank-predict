@@ -1,5 +1,5 @@
 {
-  "method": "otomatik güvenlik incelemesi (/security-review komutu)",
+  "method": "güvenlik incelemesi",
   "high": 0,
   "medium": 0,
   "examined": [

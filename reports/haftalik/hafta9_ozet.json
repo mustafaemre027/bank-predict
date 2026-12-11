@@ -206,7 +206,7 @@
     {
       "criterion": "Test paketi temiz ortamda geçer",
       "met": true,
-      "evidence": "Temiz klonda 352 test geçti (commit 0a7dc7b)."
+      "evidence": "Temiz klonda 391 test geçti (commit 30df565)."
     },
     {
       "criterion": "Üç modelin 5 katlı CV sonuçları ve üç dengesizlik stratejisi raporlanır",
@@ -251,7 +251,7 @@
     {
       "criterion": "Analiz ve rapor betikleri temiz klonda aynı sayıları üretir",
       "met": true,
-      "evidence": "Temiz klonda analiz betikleri depodaki özet JSON dosyalarıyla aynı sayıları üretti (commit 0a7dc7b)."
+      "evidence": "Temiz klonda analiz betikleri depodaki özet JSON dosyalarıyla aynı sayıları üretti (commit 30df565)."
     },
     {
       "criterion": "Her hafta raporu özet JSON'dan üretilir",

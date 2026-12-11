@@ -22,6 +22,22 @@ REPORT_WEEKS = range(3, 10)
 SUMMARY_WEEKS = range(2, 10)
 NOT_VERIFIED = "Temiz klon doğrulaması henüz yapılmadı (reports/haftalik/hafta9_dogrulama.json yok)."
 CRITERION_COUNT = 13
+# PRD'deki 13 kabul kriteri (kısa adlarıyla), evaluate_acceptance sonuçlarıyla aynı sırada.
+ACCEPTANCE_CRITERIA = [
+    "Ham veri doğrulaması geçer",
+    "Modele giren özellikler arasında duration yoktur",
+    "Test paketi temiz ortamda geçer",
+    "Üç modelin 5 katlı CV sonuçları ve üç dengesizlik stratejisi raporlanır",
+    "Test setinde ROC-AUC ≥ 0,75",
+    "Test PR-AUC değeri referansın en az 2 katı",
+    "Seçilen eşikte test Recall'u referanstan yüksek, karmaşıklık matrisi raporlanır",
+    "Kazanç (gain) tablosu raporlanır",
+    "İlk 10 değişken permutation importance ile gösterilir",
+    "Kaydedilen model yeniden yüklendiğinde aynı skorları üretir",
+    "Arayüzde olasılık, etiket ve ilk 3 etken 1 saniyenin altında görünür",
+    "Analiz ve rapor betikleri temiz klonda aynı sayıları üretir",
+    "Her hafta raporu özet JSON'dan üretilir",
+]
 
 
 @dataclass(frozen=True)
@@ -63,7 +79,7 @@ def evaluate_acceptance(
     verification: dict[str, Any] | None,
     root: Path = PROJECT_ROOT,
 ) -> list[Acceptance]:
-    """Kabul kriterlerini, `reports/final_rapor.py` içindeki ACCEPTANCE_CRITERIA sırasıyla değerlendirir."""
+    """Kabul kriterlerini ACCEPTANCE_CRITERIA sırasıyla değerlendirir."""
     week2, week5, week6, week8 = summaries[2], summaries[5], summaries[6], summaries[8]
     metrics = week8["test_metrics"]["selected"]["metrics"]
     shape = week2["dataset_shape"]
@@ -106,4 +122,4 @@ def evaluate_acceptance(
     ]
 
 
-__all__ = ["CRITERION_COUNT", "Acceptance", "evaluate_acceptance"]
+__all__ = ["ACCEPTANCE_CRITERIA", "CRITERION_COUNT", "Acceptance", "evaluate_acceptance"]

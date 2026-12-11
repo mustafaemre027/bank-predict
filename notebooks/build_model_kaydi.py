@@ -26,8 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from reports.final_rapor import ACCEPTANCE_CRITERIA
-from src.acceptance import CRITERION_COUNT, evaluate_acceptance
+from src.acceptance import ACCEPTANCE_CRITERIA, CRITERION_COUNT, evaluate_acceptance
 from src.config import MODEL_PATH
 from src.data_loader import load_raw, validate_raw
 from src.evaluate import JSON_DECIMALS, compute_metrics, round_metrics

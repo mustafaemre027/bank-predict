@@ -16,6 +16,7 @@ Bu proje, bankanın pazarlama kampanyasında müşteri yanıtını tahmin etmeyi
 - [9 Haftalık Yol Haritası](docs/yol_haritasi.md)
 - [Ön İşleme Karar Taslağı](docs/on_isleme_kararlari.md)
 - [Veri Sözlüğü](docs/veri_sozlugu.md)
+- [Proje Kuralları](docs/proje_kurallari.md)
 
 ## Klasör Yapısı
 ```text
@@ -33,7 +34,6 @@ bank-predict/
 ├── src/
 ├── tests/
 ├── .streamlit/
-├── .github/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
@@ -102,10 +102,9 @@ python reports/hafta8_rapor.py --kaptan 230260143
 
 # Hafta 9 model kaydı, tahmin servisi ve kabul kriterleri: modeli models/ altına yazar, özet JSON üretir (yaklaşık 1 dakika)
 python notebooks/build_model_kaydi.py
-python reports/hafta9_rapor.py --kaptan 230260054
 
-# Final raporu (Hafta 2-9 özetlerinden, Ek-A kabul kriterleri tablosuyla)
-python reports/final_rapor.py --kaptan 230260054
+# Hafta 9 raporu projenin son raporudur: Hafta 2-9 sonuçlarını, arayüz ekran görüntülerini ve kabul kriterleri tablosunu içerir
+python reports/hafta9_rapor.py --kaptan 230260054
 ```
 Rapor `reports/haftalik/` altına yazılır ve repoya eklenmez. Rapordaki tüm sayılar o haftanın `reports/haftalik/haftaN_ozet.json` dosyasından okunur.
 
@@ -120,7 +119,12 @@ Hafta 2'den 9'a tüm analiz betiklerini sırayla çalıştırır ve `reports/haf
 ```bash
 streamlit run app/streamlit_app.py
 ```
-Arayüzde tek müşteri için kabul olasılığı, karar, olasılık bandı ve ilk üç etken görülür. Toplu CSV sekmesi `bank-full.csv` düzenindeki dosyayı olasılığa göre sıralar. Arayüzde kimlik doğrulama yoktur, yerel kullanım için tasarlanmıştır.
+Arayüz üç sekmeden oluşur:
+- **Tek müşteri:** Kabul olasılığı, karar, olasılık bandı ve ilk üç etken görülür. Olasılık, genel kabul oranı ve karar eşiği işaretli bir çubukta gösterilir. Altında tüm değişkenlerin etki grafiği ve iletişim türü ile arama sayısı değiştiğinde olasılığın ne olacağını gösteren "Ne olursa?" karşılaştırması bulunur. Ham veri varsa formun üstündeki düğmeler formu test kısmından seçilmiş yüksek, orta ve düşük olasılıklı birer gerçek müşteriyle doldurur.
+- **Liste sırala:** `bank-full.csv` düzenindeki dosyayı olasılığa göre sıralar, sıralanan, kabul edecek ve geçersiz satır sayılarını özetler ve örnek bir CSV şablonu sunar. "Örnek listeyle dene" düğmesi test kısmından 200 müşteriyi sıralar. Kampanya planı, aranacak müşteri sayısına göre beklenen kabul sayısını rastgele aramayla karşılaştırır (yalnızca olasılıkları kalibre edilmiş modelde).
+- **Model performansı:** Hafta 8 test sonuçları `reports/haftalik/hafta8_ozet.json` dosyasından okunarak gösterilir: metrikler, eşiğe göre sonuçlar, karışıklık matrisi, kazanç tablosu, değişken önemleri ve sınırlılıklar.
+
+Kenar çubuğunda modelin türü, karar eşiği, genel kabul oranı ve çapraz doğrulama metrikleri model paketinden okunarak gösterilir. Tema `.streamlit/config.toml` içindedir, IBM Plex Sans yazı tipi Google Fonts'tan yüklenir (internet yoksa sistem yazı tipine düşer). Arayüzde kimlik doğrulama yoktur, yerel kullanım için tasarlanmıştır.
 
 ## Haftalık İlerleme
 | Hafta | Durum |

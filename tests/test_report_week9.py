@@ -5,42 +5,61 @@ import pytest
 from docx import Document
 
 from reports.hafta9_rapor import (
+    EARLIER_FIGURES,
+    FIGURES_DIR,
+    INTERFACE_FIGURES,
     SECURITY_PATH,
-    SUMMARY_PATH,
-    WEEK8_SUMMARY_PATH,
     band_rule_text,
     build_report,
     check_summary,
     describe_acceptance,
     describe_security,
     describe_timing,
+    load_summaries,
 )
+from src.acceptance import ACCEPTANCE_CRITERIA
 from src.formatting import format_number
-from tests.test_report_docx import document_text
+from tests.test_report_docx import command_references, document_text
 
 CAPTAIN_ID = "230260054"
 WEEK9_HEADINGS = [
     "9. HAFTA İLERLEME RAPORU",
+    "ÖZET",
+    "1. GİRİŞ",
+    "2. YÖNTEM",
+    "2.1. İlgili Çalışmalar",
     "3.4. Proje Sonrası",
-    "4.1. Modelin Kaydedilmesi",
-    "4.2. Tahmin Servisi ve Girdi Doğrulama",
-    "4.3. Arayüz",
-    "4.4. Güvenlik İncelemesi",
-    "4.5. Projenin Genel Değerlendirmesi",
+    "4.1. Veri Anlama",
+    "4.2. Veri Hazırlama",
+    "4.3. Modelleme",
+    "4.4. Değerlendirme",
+    "4.4.1. Final Modelin Test Sonuçları",
+    "4.4.6. Hata Analizi",
+    "4.4.7. Literatürle Karşılaştırma",
+    "4.5. Modelin Kaydedilmesi",
+    "4.6. Tahmin Servisi ve Girdi Doğrulama",
+    "4.7. Arayüz",
+    "4.7.5. Kullanılabilirlik Denemesi",
+    "4.8. Güvenlik İncelemesi",
+    "4.9. Projenin Genel Değerlendirmesi",
+    "4.9.1. Sonuçlar",
+    "4.9.2. Sınırlılıklar",
+    "4.9.3. Öneriler",
+    "4.9.4. Kabul Kriterleri",
     "KAYNAKLAR",
 ]
+INTERFACE_SCREENSHOT_COUNT = 8
+EVALUATION_FIGURE_COUNT = 5
+PLACEHOLDER_MARKS = ["[TASLAK]", "yazılacak", "eklenecek", "doldurulacak"]
 FORBIDDEN_PHRASES = ["Oysa", "belirgin şekilde", "ortaya konmuş", "dikkat çekici", "anlamına gelmez", "kadarı", ";"]
+# Final raporu bu rapordur, ayrı bir belgeye gönderme yapılmamalı.
+SEPARATE_REPORT_PHRASES = ["final raporunda", "final raporunun", "Ek-A", "EK-A"]
 USABILITY_CRITERION = "Arayüz ekip dışından bir kişiyle denendi"
 
 
 @pytest.fixture(scope="module")
-def summary() -> dict:
-    return json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
-
-
-@pytest.fixture(scope="module")
-def week8() -> dict:
-    return json.loads(WEEK8_SUMMARY_PATH.read_text(encoding="utf-8"))
+def summaries() -> dict:
+    return load_summaries()
 
 
 @pytest.fixture(scope="module")
@@ -49,30 +68,58 @@ def security() -> dict:
 
 
 @pytest.fixture(scope="module")
-def week9_document(summary, week8, security, tmp_path_factory):
+def week9_document(summaries, security, tmp_path_factory):
     timing = {"single_prediction_seconds": 0.04, "repeats": 20}
-    path = build_report(summary, CAPTAIN_ID, week8, security, timing).save(tmp_path_factory.mktemp("rapor") / "hafta9.docx")
+    path = build_report(summaries, CAPTAIN_ID, security, timing).save(tmp_path_factory.mktemp("rapor") / "hafta9.docx")
     return Document(str(path))
 
 
-def test_week9_report_contains_all_sections(week9_document) -> None:
-    text = document_text(week9_document)
+@pytest.fixture(scope="module")
+def text(week9_document) -> str:
+    return document_text(week9_document)
 
+
+def test_week9_report_contains_all_sections(text) -> None:
     assert [heading for heading in WEEK9_HEADINGS if heading not in text] == []
 
 
-def test_week9_report_embeds_the_interface_screenshot(week9_document) -> None:
-    assert len(week9_document.inline_shapes) == 1
+def test_week9_report_embeds_earlier_evaluation_and_interface_figures(week9_document) -> None:
+    assert len(INTERFACE_FIGURES) == INTERFACE_SCREENSHOT_COUNT
+    assert len(week9_document.inline_shapes) == len(EARLIER_FIGURES) + EVALUATION_FIGURE_COUNT + INTERFACE_SCREENSHOT_COUNT
 
 
-def test_week9_report_numbers_come_from_the_summaries(week9_document, summary, week8) -> None:
-    text = document_text(week9_document)
+def test_interface_screenshots_exist_in_the_figures_folder() -> None:
+    assert [name for name, _ in INTERFACE_FIGURES.values() if not (FIGURES_DIR / name).exists()] == []
 
+
+def test_week9_report_numbers_come_from_the_summaries(text, summaries) -> None:
+    summary, week8 = summaries[9], summaries[8]
+
+    assert format_number(summaries[2]["dataset_shape"]["rows"]) in text
+    assert format_number(summaries[5]["feature_counts"]["tree"]) in text
     assert format_number(week8["split"]["train_rows"]) in text
+    assert format_number(week8["test_metrics"]["selected"]["metrics"]["roc_auc"], 3) in text
+    assert format_number(week8["time_based"]["roc_auc"], 3) in text
     assert format_number(summary["bundle"]["threshold"], 2) in text
     assert format_number(summary["demo_prediction"]["probability"] * 100, 1) in text
     for messages in summary["validation_examples"]["invalid"].values():
         assert messages[0] in text
+
+
+def test_acceptance_table_lists_all_thirteen_prd_criteria_with_evidence(week9_document, summaries) -> None:
+    acceptance_table = next(table for table in week9_document.tables if [cell.text for cell in table.rows[0].cells] == ["No", "Kriter", "Durum", "Kanıt"])
+
+    assert len(acceptance_table.rows) == len(ACCEPTANCE_CRITERIA) + 1
+    for row, item in zip(acceptance_table.rows[1:], summaries[9]["acceptance_criteria"]):
+        assert row.cells[1].text == item["criterion"] and row.cells[3].text == item["evidence"]
+
+
+def test_week9_report_does_not_refer_to_a_separate_final_report(text) -> None:
+    assert [phrase for phrase in SEPARATE_REPORT_PHRASES if phrase in text] == []
+
+
+def test_no_placeholder_text_is_left_in_the_report(text) -> None:
+    assert [mark for mark in PLACEHOLDER_MARKS if mark in text] == []
 
 
 def test_week9_report_names_the_selected_captain(week9_document) -> None:
@@ -81,22 +128,21 @@ def test_week9_report_names_the_selected_captain(week9_document) -> None:
     assert info_rows["Takım Kaptanı:"] == "Ömer NARÇİÇEĞİ (230260054)"
 
 
-def test_week9_report_avoids_forbidden_phrases(week9_document) -> None:
-    text = document_text(week9_document)
-
+def test_week9_report_avoids_forbidden_phrases(text) -> None:
     assert [phrase for phrase in FORBIDDEN_PHRASES if phrase in text] == []
 
 
-def test_usability_trial_is_not_claimed_as_done(week9_document) -> None:
-    text = document_text(week9_document)
+def test_usability_trial_is_not_claimed_as_done(week9_document, text) -> None:
     checklist = {row.cells[0].text: (row.cells[1].text, row.cells[2].text) for table in week9_document.tables[:3] for row in table.rows if len(row.cells) == 3}
 
     assert checklist[USABILITY_CRITERION] == ("☐", "√")
-    assert "denemeyle sınanacaktır" in text and "yapılacaktır" in text
+    assert "denemeyle sınanacaktır" in text and "kullanılabilirlik denemesi yapılacaktır" in text
+    done_work = " ".join(row.cells[1].text for table in week9_document.tables if table.rows[0].cells[-1].text == "Yapılan Çalışma" for row in table.rows)
+    assert "kişiyle denenmesi" not in done_work and "deneme yapılacaktır" in done_work
 
 
-def test_acceptance_text_lists_unmet_criteria_or_confirms_all_are_met(summary) -> None:
-    all_met = copy.deepcopy(summary)
+def test_acceptance_text_lists_unmet_criteria_or_confirms_all_are_met(summaries) -> None:
+    all_met = copy.deepcopy(summaries[9])
     for item in all_met["acceptance_criteria"]:
         item["met"] = True
     one_unmet = copy.deepcopy(all_met)
@@ -127,17 +173,33 @@ def test_band_rule_text_uses_the_threshold_and_the_base_rate() -> None:
     assert "en az 0,24" in text and "0,12 (eğitim verisindeki kabul oranı)" in text
 
 
-def test_report_generation_stops_when_the_reloaded_model_does_not_match(summary) -> None:
-    changed = copy.deepcopy(summary)
+def test_report_generation_stops_when_the_reloaded_model_does_not_match(summaries) -> None:
+    changed = copy.deepcopy(summaries[9])
     changed["reload_matches_test"] = False
 
     with pytest.raises(ValueError, match="uyuşmuyor"):
         check_summary(changed)
 
 
-def test_report_generation_stops_when_the_threshold_is_not_above_the_base_rate(summary) -> None:
-    changed = copy.deepcopy(summary)
+def test_report_generation_stops_when_the_threshold_is_not_above_the_base_rate(summaries) -> None:
+    changed = copy.deepcopy(summaries[9])
     changed["bundle"]["threshold"] = changed["bundle"]["base_rate"]
 
     with pytest.raises(ValueError, match="büyük olmalı"):
         check_summary(changed)
+
+
+def test_week9_report_mentions_no_tool_commands(text) -> None:
+    assert command_references(text) == []
+
+
+def test_overall_verdicts_follow_the_summary_numbers(summaries, security, tmp_path) -> None:
+    changed = copy.deepcopy(summaries)
+    changed[8]["test_metrics"]["selected"]["metrics"]["roc_auc"] = 0.70
+    for row in changed[8]["error_profile"]["poutcome"]:
+        row["false_negative_share"], row["true_positive_share"] = row["true_positive_share"], row["false_negative_share"]
+
+    text = document_text(Document(str(build_report(changed, CAPTAIN_ID, security).save(tmp_path / "hafta9.docx"))))
+
+    assert "0,75 hedefini karşılamadı" in text
+    assert "yakalamakta zorlanıyor" not in text
