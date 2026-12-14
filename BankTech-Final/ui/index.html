@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BankTech · Kampanya Analizi</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="shell">
+      <header>
+        <div class="wrap bar">
+          <a href="#genel" class="brand" aria-label="BankTech ana sayfa"
+            ><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+              <path
+                d="M1 12 18 2 35 12v4L18 7 1 16zM5 17l5-2.7V29H5zm10-5 3-1.6 3 1.6v17h-6zM2 31h32v3H2z"
+                fill="#215bdf"
+              />
+              <path d="M26 14.3 31 17v12h-5z" fill="#17b7ae" /></svg
+            >BankTech</a
+          >
+          <nav aria-label="Ana menü">
+            <a href="#genel" data-ic="home">Genel Bakış</a><a href="#analiz" data-ic="user">Müşteri Analizi</a
+            ><a href="#toplu" data-ic="users">Toplu Analiz</a
+            ><a href="#model" data-ic="chart">Model Performansı</a>
+          </nav>
+          <div class="tools">
+            <button class="plain" id="mode" data-ic="layers">Önizleme</button
+            ><button class="icon" data-ic="help" id="help" aria-label="Yardım"></button
+            ><button
+              class="icon"
+              id="theme"
+              aria-label="Koyu tema"
+              title="Temayı değiştir"
+              data-ic="moon"
+            ></button>
+          </div>
+        </div>
+      </header>
+      <main class="wrap">
+        <section id="genel"></section>
+        <section id="analiz" hidden>
+          <div class="intro">
+            <div>
+              <h1>Müşteri analizi</h1>
+              <p>
+                <span id="caption">Müşterinin kampanya teklifini kabul etme olasılığını değerlendirin.</span>
+              </p>
+            </div>
+            <div class="picker">
+              <button id="examples" data-ic="profiles" aria-expanded="false">
+                Örnek müşteri seç <i data-ic="down"></i>
+              </button>
+              <div id="pop" hidden></div>
+            </div>
+          </div>
+          <div class="layout">
+            <form id="customer" class="panel">
+              <div id="fields"></div>
+              <div class="actions">
+                <button type="button" class="plain" data-ic="reset" id="reset">Formu sıfırla</button
+                ><button class="primary" data-ic="spark" id="run">Analiz et</button>
+              </div>
+              <div role="alert" id="error"></div>
+            </form>
+            <aside id="result" aria-live="polite"></aside>
+          </div>
+          <div id="scenarios"></div>
+        </section>
+        <section id="toplu" hidden>
+          <div class="intro">
+            <div>
+              <h1>Toplu müşteri analizi</h1>
+              <p>Müşterileri kabul olasılığına göre sıralayın ve arama planınızı oluşturun.</p>
+            </div>
+            <button id="sample" data-ic="users">200 örnek müşteriyle dene</button>
+          </div>
+          <div class="layout" id="uploadGrid">
+            <div class="panel upload">
+              <div id="drop">
+                <i data-ic="upload"></i>
+                <h2>CSV dosyanızı buraya bırakın</h2>
+                <p>Noktalı virgülle ayrılmış CSV · En fazla 20 MB</p>
+                <button class="primary" id="choose">Dosya seç</button
+                ><input type="file" id="file" hidden accept=".csv,text/csv" />
+              </div>
+              <p class="sub" id="uploadNote"></p>
+            </div>
+            <div class="panel pad">
+              <h2 data-ic="file">Dosya hazırlığı</h2>
+              <p>Şablondaki 15 sütunu ve kategori adlarını koruyun. Her satıra bir müşteri ekleyin.</p>
+              <p>
+                Ad, telefon ve kimlik bilgisi eklemeyin. <code>duration</code> ve <code>y</code> alanları
+                tahmine katılmaz.
+              </p>
+              <button data-ic="download" id="template">CSV şablonunu indir</button>
+              <details>
+                <summary>Örnek değerleri incele</summary>
+                <div id="spec"></div>
+              </details>
+            </div>
+          </div>
+          <div id="batchStatus" role="status"></div>
+          <div id="rank"></div>
+        </section>
+        <section id="model" hidden></section>
+        <footer>
+          <span data-ic="shield" id="foot"></span
+          ><button class="plain" data-ic="info" id="info">Model hakkında</button>
+        </footer>
+      </main>
+    </div>
+    <div id="printout"></div>
+    <dialog id="modal">
+      <div class="dialogHead">
+        <h2 id="modalTitle"></h2>
+        <button aria-label="Kapat" class="icon" id="close" data-ic="x"></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>

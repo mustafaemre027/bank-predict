@@ -115,6 +115,19 @@ python run_all.py
 Hafta 2'den 9'a tüm analiz betiklerini sırayla çalıştırır ve `reports/haftalik/` altındaki özet JSON dosyalarını yeniden üretir (yaklaşık 10 dakika). Model dosyası `models/final_model.joblib` da bu sırada oluşur ve repoya eklenmez.
 
 ## Arayüzü Çalıştırma
+
+### BankTech masaüstü sunumu
+
+Windows'ta kurulumdan sonra `BankTech-Final\BankTech.cmd` dosyasına çift tıklayın. Alternatif olarak proje kökünde şu komutu çalıştırın.
+
+```powershell
+.\.venv\Scripts\python.exe -B .\BankTech-Final\baslat.py
+```
+
+Arayüz mevcut modeli kullanır. Başlatma sırasında eğitim yapılmaz. Model henüz oluşturulmadıysa aşağıdaki Streamlit bölümündeki model oluşturma adımını bir kez uygulayın. [Kullanım ve veri kaynakları](BankTech-Final/README.md)
+
+### Streamlit
+
 Önce model dosyası üretilmiş olmalıdır (`python notebooks/build_model_kaydi.py` ya da `python run_all.py`).
 ```bash
 streamlit run app/streamlit_app.py
